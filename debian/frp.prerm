@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# Stop running template instances (frpc@<name>, frps@<name>) on removal;
+# debhelper's snippets only stop frpc.service and frps.service.
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+	systemctl stop 'frpc@*.service' 'frps@*.service' >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+
+exit 0

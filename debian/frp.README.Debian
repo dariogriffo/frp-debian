@@ -1,0 +1,100 @@
+frp on Debian and Ubuntu (deb.griffo.io)
+=========================================
+
+This package installs:
+
+  /usr/bin/frps                    the server, on the machine with a public IP
+  /usr/bin/frpc                    the client, next to the private service
+  /usr/share/doc/frp/examples/     frps.toml, frpc.toml (minimal) and
+                                   frps_full_example.toml,
+                                   frpc_full_example.toml (every option)
+  /usr/lib/systemd/system/         frps.service, frpc.service,
+                                   frps@.service, frpc@.service
+  /etc/frp/                        empty: your configuration goes here
+
+Nothing runs after installation. The units are disabled, and each one also
+refuses to start until its configuration file exists. Running frps with no
+configuration would listen on 0.0.0.0:7000 with no authentication, so write
+the file first.
+
+
+Configuration
+-------------
+
+frp reads TOML (YAML and JSON also work). The INI format is deprecated
+upstream since 0.52 and will be removed; "frpc verify -c <file>" and
+"frps verify -c <file>" check a file without starting anything.
+
+Server, /etc/frp/frps.toml:
+
+    bindPort = 7000
+    auth.method = "token"
+    auth.token = "{{ .Envs.FRP_AUTH_TOKEN }}"
+
+    # Optional dashboard. Keep it on localhost (or behind TLS) and change the
+    # default admin/admin credentials.
+    # webServer.addr = "127.0.0.1"
+    # webServer.port = 7500
+    # webServer.user = "admin"
+    # webServer.password = "{{ .Envs.FRP_DASHBOARD_PASSWORD }}"
+
+Client, /etc/frp/frpc.toml:
+
+    serverAddr = "frps.example.com"
+    serverPort = 7000
+    auth.method = "token"
+    auth.token = "{{ .Envs.FRP_AUTH_TOKEN }}"
+
+    [[proxies]]
+    name = "ssh"
+    type = "tcp"
+    localIP = "127.0.0.1"
+    localPort = 22
+    remotePort = 6000
+
+Use the same token on both sides. Since 0.50 TLS between frpc and frps is
+on by default (transport.tls.enable), but frpc does not verify the server's
+certificate unless transport.tls.trustedCaFile or transport.tls.useSystemCa
+is set.
+
+
+Secrets
+-------
+
+The services run as a transient system user (systemd DynamicUser), so the
+TOML file must be world-readable (0644). Keep secrets out of it:
+{{ .Envs.NAME }} in the TOML is replaced with an environment variable, and
+the units read /etc/frp/frps.env (frpc.env, <name>.env for the templates),
+which systemd loads as root, so it can be private:
+
+    sudo install -m 600 /dev/null /etc/frp/frps.env
+    echo 'FRP_AUTH_TOKEN=change-me' | sudo tee /etc/frp/frps.env
+
+
+Starting the services
+---------------------
+
+    sudo systemctl enable --now frps      # on the server
+    sudo systemctl enable --now frpc      # on the client
+    journalctl -u frps -f                 # logs go to the journal
+
+More than one client or server per machine: write /etc/frp/<name>.toml and
+use the template units, e.g. "sudo systemctl enable --now frpc@office".
+
+Ports below 1024 work (the units grant CAP_NET_BIND_SERVICE). Remember to
+open bindPort and every remotePort/vhost port in the server's firewall.
+
+If log.to is a file, use /var/log/frps/ (or /var/log/frpc/,
+/var/log/frpc@<name>/): the rest of the file system is read-only to the
+service. Features that need more (virtualNet needs CAP_NET_ADMIN and
+/dev/net/tun; the unix_domain_socket plugin needs access to that socket)
+go in a drop-in made with "sudo systemctl edit frpc".
+
+
+Updates and privacy
+-------------------
+
+Updates come through apt; a running frps, frpc or template instance is
+restarted on upgrade. frp has no update check and sends no telemetry.
+
+Upstream documentation: https://github.com/fatedier/frp and https://gofrp.org

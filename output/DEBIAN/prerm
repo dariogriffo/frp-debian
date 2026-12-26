@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+# Stop running template instances (frpc@<name>, frps@<name>) on removal;
+# debhelper's snippets only stop frpc.service and frps.service.
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+	systemctl stop 'frpc@*.service' 'frps@*.service' >/dev/null 2>&1 || true
+fi
+
+# Automatically added by dh_installsystemd/13.11.4
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ] ; then
+	deb-systemd-invoke stop 'frps.service' >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ] ; then
+	deb-systemd-invoke stop 'frpc.service' >/dev/null || true
+fi
+# End automatically added section
+
+
+exit 0

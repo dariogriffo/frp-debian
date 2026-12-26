@@ -1,0 +1,74 @@
+#!/bin/sh
+set -e
+
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if deb-systemd-helper debian-installed 'frpc.service'; then
+		# The following line should be removed in trixie or trixie+1
+		deb-systemd-helper unmask 'frpc.service' >/dev/null || true
+
+		if deb-systemd-helper --quiet was-enabled 'frpc.service'; then
+			# Create new symlinks, if any.
+			deb-systemd-helper enable 'frpc.service' >/dev/null || true
+		fi
+	fi
+
+	# Update the statefile to add new symlinks (if any), which need to be cleaned
+	# up on purge. Also remove old symlinks.
+	deb-systemd-helper update-state 'frpc.service' >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+		if [ -n "$2" ]; then
+			_dh_action=restart
+		else
+			_dh_action=start
+		fi
+		deb-systemd-invoke $_dh_action 'frpc.service' >/dev/null || true
+	fi
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if deb-systemd-helper debian-installed 'frps.service'; then
+		# The following line should be removed in trixie or trixie+1
+		deb-systemd-helper unmask 'frps.service' >/dev/null || true
+
+		if deb-systemd-helper --quiet was-enabled 'frps.service'; then
+			# Create new symlinks, if any.
+			deb-systemd-helper enable 'frps.service' >/dev/null || true
+		fi
+	fi
+
+	# Update the statefile to add new symlinks (if any), which need to be cleaned
+	# up on purge. Also remove old symlinks.
+	deb-systemd-helper update-state 'frps.service' >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+		if [ -n "$2" ]; then
+			_dh_action=restart
+		else
+			_dh_action=start
+		fi
+		deb-systemd-invoke $_dh_action 'frps.service' >/dev/null || true
+	fi
+fi
+# End automatically added section
+
+
+# The units ship disabled, so nothing above starts frpc or frps on a fresh
+# install. Template instances (frpc@<name>, frps@<name>) aren't covered by
+# debhelper's snippets: on upgrade, restart the running ones so they use the
+# new binaries.
+if [ "$1" = "configure" ] && [ -n "$2" ] && [ -d /run/systemd/system ]; then
+	systemctl try-restart 'frpc@*.service' 'frps@*.service' >/dev/null 2>&1 || true
+fi
+
+exit 0

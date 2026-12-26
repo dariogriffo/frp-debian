@@ -1,0 +1,16 @@
+frp (FULL_VERSION) stable; urgency=low
+
+  ## v0.72.1 (2026-12-11)
+
+  - Lower CPU and memory use when forwarding UDP with the binary codec.
+  - frps: fixed a port allocation race where two proxies could get the
+    same port; listeners opened before a failed start are released.
+  - Security fixes: tcpmux httpconnect proxies ignored httpPassword when
+    httpUser was empty; xtcp visitor allowUsers wasn't always enforced;
+    xtcp only accepts QUIC from the hole-punched peer; frps closes
+    connections that open extra streams before login or don't log in
+    within 30 seconds; yamux 0.3.1 rejects send-window overflows.
+  - HTTP vhost requests matching no route now get a 404 directly.
+
+  The complete upstream changelog lives at
+  https://github.com/fatedier/frp/releases

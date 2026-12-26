@@ -1,0 +1,41 @@
+#!/bin/sh
+set -e
+
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = remove ] && [ -d /run/systemd/system ] ; then
+	systemctl --system daemon-reload >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "purge" ]; then
+	if [ -x "/usr/bin/deb-systemd-helper" ]; then
+		deb-systemd-helper purge 'frps.service' >/dev/null || true
+	fi
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = remove ] && [ -d /run/systemd/system ] ; then
+	systemctl --system daemon-reload >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "purge" ]; then
+	if [ -x "/usr/bin/deb-systemd-helper" ]; then
+		deb-systemd-helper purge 'frpc.service' >/dev/null || true
+	fi
+fi
+# End automatically added section
+
+
+# debhelper's purge snippets cover frpc.service and frps.service only; drop
+# the enable links of template instances (frpc@<name>, frps@<name>), which
+# would otherwise dangle once the template units are gone.
+if [ "$1" = "purge" ] && [ -d /etc/systemd/system ]; then
+	find /etc/systemd/system -type l -name 'frp[cs]@*.service' 2>/dev/null | while read -r link; do
+		case "$(readlink "$link")" in
+			*/frpc@.service|*/frps@.service) rm -f "$link" ;;
+		esac
+	done
+fi
+
+exit 0

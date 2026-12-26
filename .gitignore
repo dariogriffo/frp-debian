@@ -1,0 +1,24 @@
+# .deb Packages
+*.deb
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+frp_*_linux_*/
+frp_*_linux_*.tar.gz
+frp_*_linux_*.sha256
+frp-[0-9]*/
+frp-[0-9]*.tar.gz
+checksums.txt
+/extras/
+/usr/
+/etc/
+/DEBIAN/
+/t/
+.frp_release_name
+
+.idea/*
+.DS_Store

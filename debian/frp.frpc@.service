@@ -1,0 +1,39 @@
+# Shipped disabled: nothing starts until you enable it.
+#   sudo systemctl enable --now frpc@<name>
+# Reads /etc/frp/<name>.toml, and environment variables (secrets used as
+# {{ .Envs.NAME }} in the TOML) from /etc/frp/<name>.env if it exists.
+# See /usr/share/doc/frp/README.Debian.
+[Unit]
+Description=frp client (frpc), /etc/frp/%i.toml
+Documentation=https://github.com/fatedier/frp file:/usr/share/doc/frp/README.Debian
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/frp/%i.toml
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=-/etc/frp/%i.env
+ExecStart=/usr/bin/frpc -c /etc/frp/%i.toml
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=1048576
+# Privileged ports (below 1024) without running as root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+# Writable places for log.to and store.path: /var/log/%N and /var/lib/%N
+LogsDirectory=%N
+StateDirectory=%N
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

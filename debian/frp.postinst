@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+# The units ship disabled, so nothing above starts frpc or frps on a fresh
+# install. Template instances (frpc@<name>, frps@<name>) aren't covered by
+# debhelper's snippets: on upgrade, restart the running ones so they use the
+# new binaries.
+if [ "$1" = "configure" ] && [ -n "$2" ] && [ -d /run/systemd/system ]; then
+	systemctl try-restart 'frpc@*.service' 'frps@*.service' >/dev/null 2>&1 || true
+fi
+
+exit 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+# debhelper's purge snippets cover frpc.service and frps.service only; drop
+# the enable links of template instances (frpc@<name>, frps@<name>), which
+# would otherwise dangle once the template units are gone.
+if [ "$1" = "purge" ] && [ -d /etc/systemd/system ]; then
+	find /etc/systemd/system -type l -name 'frp[cs]@*.service' 2>/dev/null | while read -r link; do
+		case "$(readlink "$link")" in
+			*/frpc@.service|*/frps@.service) rm -f "$link" ;;
+		esac
+	done
+fi
+
+exit 0

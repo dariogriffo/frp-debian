@@ -1,0 +1,28 @@
+Source: frp
+Section: net
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates
+Standards-Version: 4.6.2
+Homepage: https://github.com/fatedier/frp
+Rules-Requires-Root: no
+
+Package: frp
+Architecture: amd64 arm64 armel armhf loong64 riscv64
+Depends: ${misc:Depends}
+Description: fast reverse proxy to expose a local server behind NAT
+ frp exposes a service on a machine behind NAT or a firewall through a
+ server with a public IP address. frps runs on the public server; frpc runs
+ next to the private service, connects out to frps and forwards traffic for
+ the proxies it declares: TCP, UDP, HTTP and HTTPS (virtual hosts by domain
+ name), TCP multiplexing, and secret STCP/SUDP/XTCP proxies with direct
+ peer-to-peer (NAT hole punching) connections. It supports token or OIDC
+ authentication, TLS between client and server, a web dashboard and
+ Prometheus metrics.
+ .
+ Installs /usr/bin/frpc and /usr/bin/frps, their bash, zsh and fish
+ completions, example configurations in /usr/share/doc/frp/examples and
+ systemd units (frpc, frps, frpc@, frps@). The units are shipped disabled:
+ nothing starts or opens a port until you write /etc/frp/frps.toml or
+ /etc/frp/frpc.toml and enable the service. Configuration is TOML; the old
+ INI format is deprecated upstream. frp has no update check or telemetry.
